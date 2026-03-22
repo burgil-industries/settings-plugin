@@ -10,7 +10,7 @@ module.exports = {
         // Register the settings panel with the UI plugin
         registerPanel('settings', path.join(__dirname, 'panel.html'), 'Settings');
 
-        // WS: settings:get_all → send all config entries + app/plugin info
+        // WS: settings:get_all -> send all config entries + app/plugin info
         ctx.onMessage('settings:get_all', (socket, _msg) => {
             ctx.reply(socket, {
                 type:    'settings:state',
