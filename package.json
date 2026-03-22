@@ -1,0 +1,8 @@
+{
+  "name": "@ali/plugin-settings",
+  "version": "1.0.0",
+  "description": "Settings panel - demonstrates UI plugin; exposes config read/write over WebSocket",
+  "main": "index.js",
+  "type": "commonjs",
+  "private": true
+}

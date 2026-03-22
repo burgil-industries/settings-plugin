@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #0a0a0f;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 20px;
+  }
+
+  header h1   { font-size: 1.4rem; font-weight: 600; letter-spacing: -.3px; }
+  header span { font-size: 0.8rem; color: #64748b; font-family: monospace; }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-left: auto;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    transition: background .3s;
+  }
+  .dot.connected { background: #22c55e; }
+
+  section {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+
+  section h2 {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #475569;
+    margin-bottom: 16px;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #1e293b;
+    font-size: 0.875rem;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .label  { color: #94a3b8; }
+  .info-row .value  { font-family: monospace; color: #e2e8f0; }
+
+  .plugin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin: 3px;
+  }
+  .plugin-badge .ver { color: #475569; font-family: monospace; }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 520px) { .field-row { grid-template-columns: 1fr; } }
+
+  label { font-size: 0.8rem; color: #94a3b8; display: block; margin-bottom: 5px; }
+
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    background: #020617;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    color: #e2e8f0;
+    padding: 8px 12px;
+    font-size: 0.875rem;
+    font-family: monospace;
+    outline: none;
+    transition: border-color .15s;
+  }
+  input:focus { border-color: #6366f1; }
+
+  .actions { display: flex; gap: 10px; margin-top: 16px; }
+
+  button {
+    padding: 8px 20px;
+    border-radius: 6px;
+    border: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  button:hover { opacity: .85; }
+  button.primary { background: #6366f1; color: #fff; }
+  button.secondary { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 0.85rem;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .2s, transform .2s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  #plugins-list { display: flex; flex-wrap: wrap; gap: 4px; }
+  #no-conn { color: #ef4444; font-size: 0.8rem; padding: 8px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="app-title">Settings</h1>
+  <span id="app-version"></span>
+  <div class="status">
+    <div class="dot" id="dot"></div>
+    <span id="conn-label">Connecting…</span>
+  </div>
+</header>
+
+<section>
+  <h2>App Info</h2>
+  <div class="info-row"><span class="label">Name</span>    <span class="value" id="info-name">-</span></div>
+  <div class="info-row"><span class="label">Version</span> <span class="value" id="info-version">-</span></div>
+  <div class="info-row"><span class="label">WS Port</span> <span class="value">53420</span></div>
+  <div class="info-row"><span class="label">UI Port</span> <span class="value">53421</span></div>
+</section>
+
+<section>
+  <h2>Loaded Plugins</h2>
+  <div id="plugins-list"><span id="no-conn">Not connected</span></div>
+</section>
+
+<section>
+  <h2>Config</h2>
+  <div class="field-row">
+    <div>
+      <label for="cfg-key">Key</label>
+      <input type="text" id="cfg-key" placeholder="e.g. ui.port">
+    </div>
+    <div>
+      <label for="cfg-value">Value</label>
+      <input type="text" id="cfg-value" placeholder="value">
+    </div>
+  </div>
+  <div class="actions">
+    <button class="primary"    id="btn-set">Set</button>
+    <button class="secondary"  id="btn-get">Get</button>
+    <button class="secondary"  id="btn-refresh">Refresh</button>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WS_URL = 'ws://127.0.0.1:53420';
+let ws = null;
+let reconnectTimer = null;
+
+const dot        = document.getElementById('dot');
+const connLabel  = document.getElementById('conn-label');
+const appTitle   = document.getElementById('app-title');
+const appVersion = document.getElementById('app-version');
+const infoName   = document.getElementById('info-name');
+const infoVer    = document.getElementById('info-version');
+const plugsList  = document.getElementById('plugins-list');
+const noConn     = document.getElementById('no-conn');
+const cfgKey     = document.getElementById('cfg-key');
+const cfgValue   = document.getElementById('cfg-value');
+const toast      = document.getElementById('toast');
+
+let toastTimer = null;
+function showToast(msg) {
+    clearTimeout(toastTimer);
+    toast.textContent = msg;
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+function send(obj) {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
+}
+
+function setConnected(ok) {
+    dot.className = 'dot' + (ok ? ' connected' : '');
+    connLabel.textContent = ok ? 'Connected' : 'Disconnected';
+    if (!ok) {
+        noConn.style.display = '';
+        plugsList.querySelectorAll('.plugin-badge').forEach(el => el.remove());
+    }
+}
+
+function renderPlugins(plugins) {
+    noConn.style.display = 'none';
+    plugsList.querySelectorAll('.plugin-badge').forEach(el => el.remove());
+    if (!plugins || !Object.keys(plugins).length) {
+        noConn.style.display = '';
+        noConn.textContent = 'No plugins registered';
+        return;
+    }
+    for (const [id, info] of Object.entries(plugins)) {
+        const b = document.createElement('span');
+        b.className = 'plugin-badge';
+        b.innerHTML = `${id} <span class="ver">v${info.version || '?'}</span>`;
+        plugsList.appendChild(b);
+    }
+}
+
+function onMessage(data) {
+    let msg;
+    try { msg = JSON.parse(data); } catch (_) { return; }
+
+    if (msg.type === 'settings:state') {
+        infoName.textContent    = msg.app     || '-';
+        infoVer.textContent     = msg.version || '-';
+        appTitle.textContent    = (msg.app || 'Settings') + ' - Settings';
+        appVersion.textContent  = msg.version ? `v${msg.version}` : '';
+        renderPlugins(msg.plugins);
+
+        const cfg = msg.config || {};
+        if (cfgKey.value && cfgKey.value in cfg) {
+            cfgValue.value = String(cfg[cfgKey.value]);
+        }
+    }
+
+    if (msg.type === 'settings:changed') {
+        showToast(`Saved: ${msg.key} = ${JSON.stringify(msg.value)}`);
+        if (cfgKey.value === msg.key) cfgValue.value = String(msg.value);
+    }
+
+    if (msg.type === 'error') {
+        showToast('Error: ' + msg.message);
+    }
+}
+
+function connect() {
+    ws = new WebSocket(WS_URL);
+
+    ws.addEventListener('open', () => {
+        setConnected(true);
+        send({ type: 'settings:get_all' });
+    });
+
+    ws.addEventListener('message', e => onMessage(e.data));
+
+    ws.addEventListener('close', () => {
+        setConnected(false);
+        reconnectTimer = setTimeout(connect, 3000);
+    });
+
+    ws.addEventListener('error', () => {
+        ws.close();
+    });
+}
+
+document.getElementById('btn-set').addEventListener('click', () => {
+    const k = cfgKey.value.trim();
+    const v = cfgValue.value;
+    if (!k) { showToast('Enter a key first'); return; }
+    // Try to parse value as JSON, fall back to string
+    let val;
+    try { val = JSON.parse(v); } catch (_) { val = v; }
+    send({ type: 'settings:set', key: k, value: val });
+});
+
+document.getElementById('btn-get').addEventListener('click', () => {
+    send({ type: 'settings:get_all' });
+});
+
+document.getElementById('btn-refresh').addEventListener('click', () => {
+    send({ type: 'settings:get_all' });
+    showToast('Refreshed');
+});
+
+connect();
+</script>
+</body>
+</html>

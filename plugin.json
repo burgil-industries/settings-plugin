@@ -1,0 +1,11 @@
+{
+  "id": "settings",
+  "name": "Settings",
+  "version": "1.0.0",
+  "description": "Settings panel - demonstrates the UI plugin; exposes config read/write over WebSocket",
+  "main": "index.js",
+  "dependencies": {
+    "core": "*",
+    "ui": "*"
+  }
+}
