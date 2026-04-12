@@ -86,6 +86,48 @@
   }
   .plugin-badge .ver { color: #475569; font-family: monospace; }
 
+  /* Feature flag toggles */
+  .flag-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #1e293b;
+  }
+  .flag-row:last-child { border-bottom: none; }
+  .flag-label { font-size: 0.875rem; }
+  .flag-label small { display: block; color: #64748b; font-size: 0.75rem; margin-top: 2px; }
+
+  .toggle { position: relative; display: inline-block; width: 36px; height: 20px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0;
+    background: #334155; border-radius: 20px; cursor: pointer;
+    transition: background .2s;
+  }
+  .slider::before {
+    content: ''; position: absolute;
+    width: 14px; height: 14px; left: 3px; bottom: 3px;
+    background: #fff; border-radius: 50%;
+    transition: transform .2s;
+  }
+  .toggle input:checked + .slider { background: #6366f1; }
+  .toggle input:checked + .slider::before { transform: translateX(16px); }
+
+  .warn-badge {
+    display: inline-block;
+    background: #7c2d12;
+    color: #fca5a5;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
   .field-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -166,6 +208,46 @@
 <section>
   <h2>Loaded Plugins</h2>
   <div id="plugins-list"><span id="no-conn">Not connected</span></div>
+</section>
+
+<section id="section-flags">
+  <h2>Feature Flags</h2>
+
+  <div class="flag-row" id="flag-experimental">
+    <div class="flag-label">
+      Experimental plugins
+      <span class="warn-badge">risky</span>
+      <small>Allow loading plugins tagged <code>experimental: true</code> in their manifest</small>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" data-flag="features.experimental">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="flag-row" id="flag-exec">
+    <div class="flag-label">
+      Unrestricted system.exec
+      <span class="warn-badge">risky</span>
+      <small>Allow plugins to run any system command (not scoped to a specific binary)</small>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" data-flag="features.unrestricted_exec">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="flag-row" id="flag-net">
+    <div class="flag-label">
+      Unrestricted outbound network
+      <span class="warn-badge">risky</span>
+      <small>Allow plugins to connect to any host (not scoped to a specific domain)</small>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" data-flag="features.unrestricted_network">
+      <span class="slider"></span>
+    </label>
+  </div>
 </section>
 
 <section>
@@ -258,6 +340,12 @@ function onMessage(data) {
         if (cfgKey.value && cfgKey.value in cfg) {
             cfgValue.value = String(cfg[cfgKey.value]);
         }
+
+        // Sync feature flag toggles
+        document.querySelectorAll('[data-flag]').forEach(cb => {
+            const key = cb.getAttribute('data-flag');
+            if (key in cfg) cb.checked = !!cfg[key];
+        });
     }
 
     if (msg.type === 'settings:changed') {
@@ -307,6 +395,15 @@ document.getElementById('btn-get').addEventListener('click', () => {
 document.getElementById('btn-refresh').addEventListener('click', () => {
     send({ type: 'settings:get_all' });
     showToast('Refreshed');
+});
+
+// Feature flag toggles -> settings:set
+document.querySelectorAll('[data-flag]').forEach(cb => {
+    cb.addEventListener('change', () => {
+        const key = cb.getAttribute('data-flag');
+        send({ type: 'settings:set', key, value: cb.checked });
+        showToast(`${key} = ${cb.checked}`);
+    });
 });
 
 connect();
