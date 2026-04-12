@@ -9,6 +9,12 @@
     "ui": "*"
   },
   "permissions": [
+    "config.read",
+    "config.write",
     "ctx.broadcast"
-  ]
+  ],
+  "permissionReasons": {
+    "config.read":  "Reads all config values to display in the settings panel",
+    "config.write": "Saves changes you make in the settings panel"
+  }
 }
